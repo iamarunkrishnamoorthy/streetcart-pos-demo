@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7f7fb">
+<title>StreetCart POS — Seller App</title>
+<style>
+:root{--purple:#7047eb;--purple-dark:#5b35d5;--ink:#171725;--muted:#777789;--line:#ececf2;--bg:#f7f7fb;--green:#16834a;--red:#d64242;--amber:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:1180px;margin:auto;padding:22px}.browser-tip{background:#fff8e8;border:1px solid #f1e1b6;color:#775a20;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.45;margin-bottom:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:15px;background:#eee9ff;color:var(--purple);display:grid;place-items:center;font-size:24px}
+h1{font-size:21px;margin:0}.sub{font-size:13px;color:var(--muted);margin-top:3px}
+.status{border:1px solid #d6efdf;background:#effaf2;color:var(--green);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;background:currentColor;border-radius:50%}
+.tabs{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;margin-bottom:18px;padding:2px 1px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.tabs .tab{flex:0 0 auto;min-width:max-content;touch-action:pan-x}
+.tab{border:1px solid var(--line);background:white;color:#5e5e70;border-radius:12px;padding:11px 15px;font-weight:650;white-space:nowrap}
+.tab.active{background:var(--purple);color:white;border-color:var(--purple)}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 2px 10px rgba(20,20,40,.025)}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.85fr);gap:18px;align-items:start}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+h2{font-size:17px;margin:0}h3{font-size:14px;margin:0}
+.muted{color:var(--muted);font-size:13px}.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.menu-item{border:1px solid var(--line);border-radius:14px;padding:11px;display:flex;align-items:center;justify-content:space-between;gap:9px}.food-thumb{width:58px;height:58px;flex:0 0 58px;border-radius:13px;display:grid;place-items:center;font-size:31px;object-fit:cover}.menu-info{min-width:0;flex:1}
+.item-name{font-weight:700;font-size:14px}.item-price{font-size:13px;color:var(--muted);margin-top:4px}
+.add{border:0;background:#f0ebff;color:var(--purple);font-size:20px;font-weight:700;width:36px;height:36px;border-radius:11px}
+.cart-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.cart-row:last-child{border:0}.qty{display:flex;align-items:center;gap:8px}.qty button{border:1px solid var(--line);background:white;border-radius:8px;width:28px;height:28px;font-weight:700}
+.line-total{font-weight:700;min-width:48px;text-align:right}
+.total-line{display:flex;justify-content:space-between;align-items:center;padding:9px 0;color:var(--muted);font-size:14px}
+.grand{border-top:1px dashed #d9d9e4;margin-top:8px;padding-top:16px;color:var(--ink);font-weight:800;font-size:16px}
+.grand strong{font-size:27px;color:var(--green)}
+.btn{border:0;border-radius:12px;padding:12px 15px;font-weight:750}
+.primary{background:var(--purple);color:white}.primary:hover{background:var(--purple-dark)}
+.secondary{background:#f1eff8;color:var(--purple)}.outline{background:white;border:1px solid var(--line);color:var(--ink)}
+.danger{background:#fff0f0;color:var(--red)}
+.full{width:100%;margin-top:10px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.small{font-size:12px;padding:8px 10px;border-radius:9px}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat-label{font-size:12px;color:var(--muted)}.stat-value{font-size:25px;font-weight:800;margin-top:8px}
+.empty{text-align:center;padding:25px 10px;color:var(--muted);font-size:13px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap}.field{width:100%;border:1px solid #dedee8;border-radius:11px;padding:11px 12px;background:white;outline:none}.field:focus{border-color:var(--purple)}
+.form-row{display:grid;grid-template-columns:1fr 130px auto;gap:9px;margin:14px 0}
+.order{border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:10px}
+.order-top{display:flex;justify-content:space-between;gap:8px}.pill{font-size:11px;font-weight:750;padding:5px 8px;border-radius:999px;background:#f1f1f5;color:#626273}
+.pill.paid{background:#eaf8ef;color:var(--green)}.pill.pending{background:#fff6e5;color:var(--amber)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,20,35,.48);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+.modal-backdrop.show{display:flex}.modal{background:white;border-radius:20px;padding:22px;width:min(420px,100%);text-align:center;box-shadow:0 20px 70px #0002}
+.qr{width:190px;height:190px;margin:16px auto;background:white;border:8px solid white;box-shadow:0 0 0 1px var(--line);display:grid;place-items:center}
+.qr img{width:100%;height:100%;image-rendering:pixelated}.amount{font-size:32px;font-weight:850;margin:7px}
+.warning{background:#fff8e8;color:#805b17;border:1px solid #f5e5b8;border-radius:12px;padding:10px;font-size:12px;line-height:1.45;text-align:left;margin:12px 0}
+.modal-actions{display:flex;gap:8px}.modal-actions button{flex:1}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#20202c;color:white;padding:12px 16px;border-radius:12px;font-size:13px;display:none;z-index:10;max-width:90%;text-align:center}
+footer{text-align:center;color:#9999a7;font-size:11px;margin:25px 0 8px}
+@media(max-width:760px){.app{padding:14px}.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats .card:last-child{grid-column:span 2}.menu-grid{grid-template-columns:1fr 1fr}.form-row{grid-template-columns:1fr 100px}.form-row button{grid-column:span 2}.brand h1{font-size:18px}}
+@media(max-width:390px){.menu-grid{grid-template-columns:1fr}.stats{gap:8px}.stat-value{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="logo">🥣</div><div><h1>StreetCart POS</h1><div class="sub">Simple billing for your food stall</div></div></div>
+  <button type="button" class="status" id="shopStatus" onclick="toggleShop()"><span class="dot"></span><span id="shopStatusText">Shop open</span></button>
+</header>
+<div class="browser-tip">Tip: If you opened this from iPhone Files preview, tap Share and choose Safari. The interactive buttons need a browser.</div>\n<nav class="tabs">
+  <button type="button" class="tab active" data-tab="billing" onclick="setTab('billing')">🧾 Billing</button>
+  <button type="button" class="tab" data-tab="orders" onclick="setTab('orders')">📋 Orders</button>
+  <button type="button" class="tab" data-tab="sales" onclick="setTab('sales')">📊 Daily sales</button>
+  <button type="button" class="tab" data-tab="menu" onclick="setTab('menu')">🍽️ Menu</button>
+</nav>
+
+<section class="panel active" id="billing">
+<div class="layout">
+  <div class="card">
+    <div class="section-head"><div><h2>Choose items</h2><div class="muted">Tap + to add to this order</div></div><span class="pill" id="itemCount">0 items</span></div>
+    <div class="menu-grid" id="billingMenu"></div>
+  </div>
+  <div class="card">
+    <div class="section-head"><div><h2>Current order</h2><div class="muted" id="orderLabel">New order</div></div><button type="button" class="btn small outline" onclick="clearCart()">Clear</button></div>
+    <div id="cart"></div>
+    <div class="total-line"><span>Items</span><b id="totalQty">0</b></div>
+    <div class="total-line grand"><span>Grand total</span><strong id="grandTotal">₹0</strong></div>
+    <button type="button" class="btn primary full" id="upiButton" onclick="openPayment('UPI')" disabled>▦ Generate UPI QR</button>
+    <button type="button" class="btn secondary full" id="cashButton" onclick="openPayment('Cash')" disabled>Record cash payment</button>
+    <div class="note">Demo mode: QR is for preview only. No money will be collected in this prototype.</div>
+  </div>
+</div>
+</section>
+
+<section class="panel" id="orders">
+<div class="card">
+  <div class="section-head"><div><h2>Order history</h2><div class="muted">Orders recorded on this device</div></div><button type="button" class="btn small outline" onclick="exportOrders()">Export CSV</button></div>
+  <div id="ordersList"></div>
+</div>
+</section>
+
+<section class="panel" id="sales">
+<div class="stats">
+  <div class="card"><div class="stat-label">Today's sales</div><div class="stat-value" id="salesTotal">₹0</div></div>
+  <div class="card"><div class="stat-label">Orders today</div><div class="stat-value" id="ordersToday">0</div></div>
+  <div class="card"><div class="stat-label">UPI / Cash</div><div class="stat-value" id="paymentSplit">0 / 0</div><div class="stat-label">Paid orders</div></div>
+</div>
+<div class="card"><div class="section-head"><h2>Today's transactions</h2><span class="pill" id="todayDate"></span></div><div id="salesList"></div></div>
+</section>
+
+<section class="panel" id="menu">
+<div class="card">
+  <div class="section-head"><div><h2>Manage menu</h2><div class="muted">Add or update the items you sell</div></div><button type="button" class="btn small outline" onclick="resetMenu()">Reset demo menu</button></div>
+  <div class="form-row"><input class="field" id="newName" placeholder="Item name"><input class="field" id="newPrice" type="number" min="1" placeholder="Price ₹"><button type="button" class="btn primary" onclick="addMenuItem()">Add item</button></div>
+  <div id="manageMenu"></div>
+</div>
+</section>
+<footer>StreetCart POS prototype · Demo data stays in this browser on this device</footer>
+</div>
+
+<div class="modal-backdrop" id="paymentModal">
+ <div class="modal">
+  <div class="section-head"><h2 id="paymentTitle">UPI payment</h2><button type="button" class="btn small outline" onclick="closePayment()">✕</button></div>
+  <div class="muted" id="paymentSubtitle">Ask customer to scan this QR</div>
+  <div class="amount" id="paymentAmount">₹0</div>
+  <div class="qr" id="qrHolder"></div>
+  <div class="warning" id="paymentWarning">Demo QR only. It does not initiate a real UPI payment or verify payment.</div>
+  <div class="modal-actions">
+   <button type="button" class="btn outline" onclick="closePayment()">Cancel</button>
+   <button type="button" class="btn primary" id="confirmDemo" onclick="confirmPayment()">Mark demo as paid</button>
+  </div>
+  <div class="note">In the live version, payment status must be confirmed by the payment gateway's server notification (webhook).</div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const defaultMenu=[
+ {id:1,name:"Pani Puri",price:30,emoji:"🥣",color:"#fff0c9"},
+ {id:2,name:"Masala Puri",price:40,emoji:"🍲",color:"#ffe1b8"},
+ {id:3,name:"Dahi Puri",price:50,emoji:"🥗",color:"#e7f4d8"},
+ {id:4,name:"Bhel Puri",price:35,emoji:"🥙",color:"#ffe9cf"},
+ {id:5,name:"Sev Puri",price:45,emoji:"🫓",color:"#f8e4ce"},
+ {id:6,name:"Samosa",price:20,emoji:"🥟",color:"#f8e2b5"},
+ {id:7,name:"Aloo Tikki",price:35,emoji:"🍘",color:"#f7dfc7"},
+ {id:8,name:"Veg Sandwich",price:60,emoji:"🥪",color:"#e1f0d7"},
+ {id:9,name:"Mango Lassi",price:50,emoji:"🥤",color:"#fff0b8"},
+ {id:10,name:"Tea",price:15,emoji:"☕",color:"#f0dfd2"}
+];
+let menu=load("sc_menu",defaultMenu), orders=load("sc_orders",[]), cart={}, shopOpen=load("sc_open",true), pendingMethod=null;
+const artByName=Object.fromEntries(defaultMenu.map(x=>[x.name,{emoji:x.emoji,color:x.color}]));
+menu=menu.map(x=>({...x,...(artByName[x.name]||{} )}));
+function load(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):JSON.parse(JSON.stringify(f))}catch(e){return JSON.parse(JSON.stringify(f))}}
+function save(){try{localStorage.setItem("sc_menu",JSON.stringify(menu));localStorage.setItem("sc_orders",JSON.stringify(orders));localStorage.setItem("sc_open",JSON.stringify(shopOpen))}catch(e){toast("Browser storage is restricted. Try opening this file in Safari or Chrome.")}}
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){let t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(window._toast);window._toast=setTimeout(()=>t.style.display="none",2600)}
+function setTab(name){
+  const allowed=["billing","orders","sales","menu"];
+  if(!allowed.includes(name)) return;
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===name));
+  renderAll();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+window.setTab=setTab;
+function toggleShop(){shopOpen=!shopOpen;save();renderStatus();toast(shopOpen?"Shop marked open":"Shop marked closed")}
+function renderStatus(){let el=document.getElementById("shopStatus");el.style.background=shopOpen?"#effaf2":"#fff0f0";el.style.borderColor=shopOpen?"#d6efdf":"#f4d6d6";el.style.color=shopOpen?"#16834a":"#c33";document.getElementById("shopStatusText").textContent=shopOpen?"Shop open":"Shop closed"}
+function addToCart(id){let p=menu.find(x=>x.id===id);if(!p)return;cart[id]=(cart[id]||0)+1;renderCart()}
+function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
+function clearCart(){cart={};renderCart()}
+function cartItems(){return Object.entries(cart).map(([id,q])=>{let p=menu.find(x=>x.id===Number(id));return p?{...p,qty:q}:null}).filter(Boolean)}
+function cartTotal(){return cartItems().reduce((s,x)=>s+x.price*x.qty,0)}
+function foodArt(p){const emoji=p.emoji||"🍽️",bg=p.color||"#f2edff";const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" rx="22" fill="${bg}"/><text x="60" y="78" text-anchor="middle" font-size="62">${emoji}</text></svg>`;return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}
+function renderBillingMenu(){document.getElementById("billingMenu").innerHTML=menu.map(p=>`<div class="menu-item"><img class="food-thumb" src="${foodArt(p)}" alt="${esc(p.name)}"><div class="menu-info"><div class="item-name">${esc(p.name)}</div><div class="item-price">${money(p.price)} / item</div></div><button type="button" class="add" aria-label="Add ${esc(p.name)}" onclick="addToCart(${p.id})">+</button></div>`).join("")||'<div class="empty">Add menu items in the Menu tab.</div>'}
+function renderCart(){let items=cartItems(),qty=items.reduce((s,x)=>s+x.qty,0),total=cartTotal();document.getElementById("cart").innerHTML=items.length?items.map(x=>`<div class="cart-row"><div><div class="item-name">${esc(x.name)}</div><div class="item-price">${money(x.price)} each</div></div><div class="qty"><button onclick="changeQty(${x.id},-1)">−</button><b>${x.qty}</b><button onclick="changeQty(${x.id},1)">+</button></div><div class="line-total">${money(x.price*x.qty)}</div></div>`).join(""):'<div class="empty">No items added yet.<br>Choose items to start a bill.</div>';
+document.getElementById("itemCount").textContent=qty+" item"+(qty===1?"":"s");document.getElementById("totalQty").textContent=qty;document.getElementById("grandTotal").textContent=money(total);document.getElementById("upiButton").disabled=total<=0;document.getElementById("cashButton").disabled=total<=0}
+function addMenuItem(){let name=document.getElementById("newName").value.trim(),price=Number(document.getElementById("newPrice").value);if(!name||!Number.isFinite(price)||price<=0){toast("Enter a valid item name and price");return}menu.push({id:Date.now(),name,price,emoji:"🍽️",color:"#eee9ff"});save();document.getElementById("newName").value="";document.getElementById("newPrice").value="";renderAll();toast("Menu item added")}
+function updatePrice(id,value){let p=menu.find(x=>x.id===id),n=Number(value);if(p&&Number.isFinite(n)&&n>0){p.price=n;save();renderAll()}}
+function deleteMenuItem(id){if(!confirm("Remove this item from the menu?"))return;menu=menu.filter(x=>x.id!==id);delete cart[id];save();renderAll()}
+function resetMenu(){if(!confirm("Restore the sample menu?"))return;menu=JSON.parse(JSON.stringify(defaultMenu));cart={};save();renderAll()}
+function renderMenu(){document.getElementById("manageMenu").innerHTML=menu.map(p=>`<div class="cart-row"><img class="food-thumb" src="${foodArt(p)}" alt=""><div style="flex:1"><div class="item-name">${esc(p.name)}</div><div class="item-price">Update price below</div></div><input class="field" style="max-width:100px" type="number" min="1" value="${p.price}" onchange="updatePrice(${p.id},this.value)"><button type="button" class="btn small danger" onclick="deleteMenuItem(${p.id})">Remove</button></div>`).join("")||'<div class="empty">No menu items. Add your first item above.</div>'}
+function openPayment(method){if(!cartItems().length)return;pendingMethod=method;document.getElementById("paymentTitle").textContent=method==="UPI"?"UPI payment QR":"Cash payment";document.getElementById("paymentSubtitle").textContent=method==="UPI"?"Demo QR preview · amount "+money(cartTotal()):"Confirm that you received cash from the customer";document.getElementById("paymentAmount").textContent=money(cartTotal());document.getElementById("qrHolder").style.display=method==="UPI"?"grid":"none";document.getElementById("paymentWarning").style.display=method==="UPI"?"block":"none";document.getElementById("confirmDemo").textContent=method==="UPI"?"Mark demo as paid":"Confirm cash received";document.getElementById("confirmDemo").style.display="block";
+if(method==="UPI"){let holder=document.getElementById("qrHolder");holder.innerHTML="";let img=document.createElement("img");img.alt="Demo QR code";img.src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data="+encodeURIComponent("DEMO ONLY - StreetCart POS - Amount "+cartTotal()+" INR - Not a payment QR");holder.appendChild(img)}
+document.getElementById("paymentModal").classList.add("show")}
+function closePayment(){document.getElementById("paymentModal").classList.remove("show")}
+function confirmPayment(){let items=cartItems(),total=cartTotal();if(!total)return;let order={id:"SC"+String(Date.now()).slice(-7),date:new Date().toISOString(),day:todayKey(),items,total,method:pendingMethod,status:"PAID_DEMO"};orders.unshift(order);save();clearCart();closePayment();renderAll();toast("Demo order saved. No real payment was processed.");}
+function renderOrders(){let el=document.getElementById("ordersList");el.innerHTML=orders.length?orders.map(o=>`<div class="order"><div class="order-top"><div><b>${esc(o.id)}</b><div class="muted">${new Date(o.date).toLocaleString()}</div></div><span class="pill ${o.status==="PAID_DEMO"?"paid":"pending"}">${o.status==="PAID_DEMO"?"Demo paid":"Pending"}</span></div><div class="muted" style="margin:9px 0">${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join(" · ")}</div><div class="order-top"><span class="muted">${esc(o.method)} · ${o.items.reduce((s,i)=>s+i.qty,0)} items</span><b>${money(o.total)}</b></div></div>`).join(""):'<div class="empty">No orders yet. Create your first bill in Billing.</div>'}
+function renderSales(){let todays=orders.filter(o=>o.day===todayKey()),total=todays.reduce((s,o)=>s+o.total,0),upi=todays.filter(o=>o.method==="UPI").length,cash=todays.filter(o=>o.method==="Cash").length;document.getElementById("salesTotal").textContent=money(total);document.getElementById("ordersToday").textContent=todays.length;document.getElementById("paymentSplit").textContent=upi+" / "+cash;document.getElementById("todayDate").textContent=new Date().toLocaleDateString();document.getElementById("salesList").innerHTML=todays.length?todays.map(o=>`<div class="cart-row"><div><b>${esc(o.id)}</b><div class="muted">${new Date(o.date).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} · ${esc(o.method)}</div></div><div class="muted">${o.items.reduce((s,i)=>s+i.qty,0)} items</div><div class="line-total">${money(o.total)}</div></div>`).join(""):'<div class="empty">No sales recorded today.</div>'}
+function exportOrders(){if(!orders.length){toast("No orders to export");return}let rows=[["Order ID","Date","Payment method","Status","Items","Total"],...orders.map(o=>[o.id,o.date,o.method,o.status,o.items.map(i=>`${i.name} x${i.qty}`).join("; "),o.total])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="streetcart-orders.csv";a.click();URL.revokeObjectURL(a.href)}
+function renderAll(){renderStatus();renderBillingMenu();renderCart();renderMenu();renderOrders();renderSales()}
+renderAll();
+</script>
+</body>
+</html>
